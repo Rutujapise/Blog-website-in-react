@@ -1,60 +1,87 @@
-import React, { useState } from "react";
-import useBlog from "../hook/useBlog";
-import { ToastContainer, toast } from 'react-toastify';
+import React, { useEffect, useState } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
+import useBlog from '../hook/useBlog';
 
 const AddBlog = () => {
-  const [blogTitle, setBlogTitle] = useState()
-  const [description,setDescription] = useState()
-  const {addNewBlog} = useBlog()
+  const { id } = useParams();
+  const { addNewBlog, updateBlog, getBlogById } = useBlog();
+  const navigate = useNavigate();
 
-  function handleSubmit(event){
-    event.preventDefault()
-    const payload = {
-      id: Date.now(),
-      title: blogTitle,
-      description:description
+  const [title, setTitle] = useState('');
+  const [description, setDescription] = useState('');
+  const [image, setImage] = useState('');
+
+  // If editing, load existing blog data
+  useEffect(() => {
+    if (id) {
+      const blog = getBlogById(id);
+      if (blog) {
+        setTitle(blog.title);
+        setDescription(blog.description);
+        setImage(blog.image || '');
+      }
     }
-    addNewBlog(payload)
-    toast("Blog added successfully...")
-  }
+  }, [id, getBlogById]);
 
+  const handleSubmit = (e) => {
+    e.preventDefault();
+
+    const blogData = {
+      id: id || Date.now().toString(),
+      title,
+      description,
+      image,
+    };
+
+    if (id) {
+      updateBlog(id, blogData);
+    } else {
+      addNewBlog(blogData);
+    }
+
+    navigate('/');
+  };
 
   return (
-    <>
-    <div className="container">
-      <h2>Add New blog</h2>
+    <div className="container mt-5">
+      <h2>{id ? 'Edit Blog' : 'Add New Blog'}</h2>
       <form onSubmit={handleSubmit}>
         <div className="mb-3">
-          <label for="blogTitle" className="form-label">
-            Blag Title
-          </label>
+          <label className="form-label">Title</label>
           <input
             type="text"
             className="form-control"
-            id="blogTitle"
-            onChange={(e)=>setBlogTitle(e.target.value)}
-          />
-          
-        </div>
-        <div className="mb-3">
-          <label for="blogDescription" className="form-label">
-            Description
-          </label>
-          <input
-            type="text"
-            className="form-control"
-            id="blogDescription"
-            onChange={(e)=>setDescription(e.target.value)}
+            value={title}
+            onChange={e => setTitle(e.target.value)}
+            required
           />
         </div>
 
-        <button type="submit" className="btn btn-primary">
-          Submit
-        </button>
+        <div className="mb-3">
+          <label className="form-label">Description</label>
+          <textarea
+            className="form-control"
+            rows="5"
+            value={description}
+            onChange={e => setDescription(e.target.value)}
+            required
+          ></textarea>
+        </div>
+
+        <div className="mb-3">
+          <label className="form-label">Image URL</label>
+          <input
+            type="text"
+            className="form-control"
+            value={image}
+            onChange={e => setImage(e.target.value)}
+            placeholder="Enter image URL"
+          />
+        </div>
+
+        <button type="submit" className="btn btn-primary">{id ? 'Update' : 'Add'} Blog</button>
       </form>
     </div>
-     <ToastContainer />
-     </>
   );
 };
 

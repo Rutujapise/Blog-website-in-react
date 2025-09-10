@@ -7,26 +7,32 @@ const useBlog = () => {
 
   const saveBlog = (b) => {
     localStorage.setItem('blogs', JSON.stringify(b));
+    setBlogs(b);
   };
 
   const addNewBlog = (data) => {
     const updated = [...getBlogs(), data];
     saveBlog(updated);
-    setBlogs(updated);
   };
 
   const updateBlog = (id, updatedData) => {
-    const updated = getBlogs().map(blog => blog.id === id ? updatedData : blog);
+    const updated = getBlogs().map(blog =>
+      String(blog.id) === String(id) ? updatedData : blog
+    );
     saveBlog(updated);
-    setBlogs(updated);
   };
 
   const getBlogById = (id) => {
-    return getBlogs().find(blog => blog.id === id);
+    return getBlogs().find(blog => String(blog.id) === String(id));
   };
 
-  // ✅ FIX: return getBlogs so it can be used in Dashboard
-  return { blogs, getBlogs, addNewBlog, updateBlog, getBlogById };
+  const deleteBlog = (id) => {
+  const updated = getBlogs().filter((blog) => blog.id !== id);
+  saveBlog(updated);
+  setBlogs(updated);
+  };
+
+  return { blogs, getBlogs, addNewBlog, updateBlog, getBlogById, deleteBlog };
 };
 
 export default useBlog;

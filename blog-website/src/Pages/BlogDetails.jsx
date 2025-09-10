@@ -1,34 +1,20 @@
 import { useParams, Link } from 'react-router-dom';
 import useBlog from '../hook/useBlog';
-import { useEffect, useState } from 'react';
 
 const BlogDetails = () => {
-  const[b_Details,setB_Details]=useState([])
-  const { ID } = useParams();
+  const { id } = useParams();
   const { getBlogById } = useBlog();
-  // const blog = getBlogById(ID);
+  const blog = getBlogById(id);
 
-
-  function fetchData(){
-    const getData =getBlogById(ID)
-    setB_Details(getData)
-  }
-
-  useEffect(()=>{
-    fetchData()
-  },[])
+  if (!blog) return <p className="container mt-5">Blog not found.</p>;
 
   return (
     <div className="container mt-5">
-      <h1>blog Details</h1>
-      {b_Details ?(<> <h2>{b_Details.title}</h2> <p className='lead'>{b_Details.content} </p></>):(<h2> No such blog </h2>)}
-
-
       <h2>{blog.title}</h2>
-
-
-      <p>{blog.content}</p>
-      <Link to={`/update/${blog.id}`} className="btn btn-warning mt-3">Edit Blog</Link>
+      {blog.image && <img src={blog.image} alt={blog.title} className="img-fluid mb-3 rounded shadow" />}
+      <p>{blog.description}</p>
+      <Link to={`/edit-blog/${blog.id}`} className="btn btn-warning me-2">Edit</Link>
+      <Link to="/" className="btn btn-secondary">Back to Dashboard</Link>
     </div>
   );
 };
